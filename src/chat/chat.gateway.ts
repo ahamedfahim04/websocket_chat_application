@@ -34,16 +34,16 @@ export class ChatGateway {
 
   const users = this.chatService.getAllUsers();
 
-  // 1. Send users only to the new client
+  // Send users only to the new client
   client.emit('users', users);
 
-  // 2. Send updated user list to all OTHER clients
+  // Send updated user list to all OTHER clients
   client.broadcast.emit('users', users);
 
-  // 3. Send in-memory history (safe)
+  // Send in-memory history (safe)
   client.emit('messages', this.chatService.getAllMessages());
 
-  // 4. Replay stored RabbitMQ messages after connection (non-blocking)
+  // Replay stored RabbitMQ messages after connection (non-blocking)
   setTimeout(async () => {
     let msg = await this.rabbit.getOne();
     while (msg) {
